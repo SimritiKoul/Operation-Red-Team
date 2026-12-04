@@ -1,6 +1,6 @@
 # Operation Red Team
 
-A cybersecurity break-in game for high school students from the IT & Cybersecurity program at Utah State University Eastern.
+A cybersecurity break-in game for high school students from an IT & Cybersecurity program.
 
 **Play:** https://simritikoul.github.io/Operation-Red-Team/
 
