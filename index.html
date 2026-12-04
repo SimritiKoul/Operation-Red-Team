@@ -167,7 +167,7 @@ footer{text-align:center;color:var(--dim);font-size:12px;padding:18px}
 <section id="v-game" class="hide">
  <div class="map-wrap panel">
   <h3>Nimbus Dynamics · network map</h3>
-  <svg class="map" id="map" viewBox="0 0 560 470" role="img" aria-label="Network map showing your progress"></svg>
+  <svg class="map" id="map" viewBox="0 0 560 380" role="img" aria-label="Network map showing your progress"></svg>
   <div class="legend"><span><i style="background:var(--amber)"></i>current target</span><span><i style="background:var(--red)"></i>breached (red team)</span><span><i style="background:var(--blue)"></i>defended (blue team)</span></div>
  </div>
  <div class="panel" id="console">
@@ -226,183 +226,388 @@ footer{text-align:center;color:var(--dim);font-size:12px;padding:18px}
    "min" = how many different patterns of that group must appear (default 1).
    need = how many groups must be satisfied. bonus = optional extra idea worth +10. */
 const MISSIONS = [
-{ id:"roe", act:1, node:"HQ", title:"Rules of Engagement",
-  courses:["TEIT 1050 Career and Workplace Relations","TESY 4820 Penetration Testing"],
-  brief:"Nimbus Dynamics has hired your red team to break into its network before real criminals do. Before you touch a keyboard, the company's security chief slides a contract across the table and says: \"Tell me why you won't start without this.\"",
-  artifact:"PENETRATION TEST AGREEMENT  (signed: CISO, Nimbus Dynamics)\n IN SCOPE ....... 10.20.0.0/16 internal network, nimbus-hr cloud storage\n OUT OF SCOPE ... payroll provider, employees' personal phones\n TEST WINDOW .... Fri 18:00 - Sun 23:59\n METHODS ........ scanning, phishing simulation, password audit",
-  ask:"Explain why an ethical hacker must have written permission and a defined scope before testing.",
-  groups:[
-   {miss:"why permission matters (what is hacking without it?)", re:["permission","authori[sz]","consent","legal","illegal","\\blaw","crime","criminal","jail","prison","arrest","approv","contract","agreement","signed"]},
-   {miss:"what the scope does (which systems and limits)", re:["scope","limit","boundar","which systems","what systems","which (devices|computers|networks|parts)","rules","only (test|hack|touch|attack)","allowed to","off.?limits","out of","what (they|you) can","what is (allowed|included)"]}],
-  need:2,
-  hints:["What is the difference between an ethical hacker and a criminal doing the exact same thing?","The scope lists what you may and may not touch. Why would that protect both sides?"],
-  model:"Without written permission, hacking is a crime, even with good intentions. The scope spells out exactly which systems, times and methods are allowed, so the tester doesn't touch or damage anything the client didn't approve.",
-  learn:"Professional penetration testers always work under a signed agreement and stay inside the scope. Ethics and professional conduct are taught in Career and Workplace Relations, and rules of engagement start every Penetration Testing engagement."},
-
-{ id:"route", act:1, node:"Router", title:"The Packet Couriers",
-  courses:["TEIT 1100 Introduction to Networking"],
-  brief:"You plug a laptop into a spare network port in the lobby. Two boxes blink in the wiring closet: a switch and a router. To plan your path through the building you need to know who delivers what.",
-  artifact:"SW-LOBBY  MAC address table\n  port 3   a4:5e:60:11:2c:9b   (lobby camera)\n  port 7   3c:22:fb:90:01:aa   (your laptop)\n\nR-EDGE    routing table\n  10.20.1.0/24   via eth1   (servers)\n  10.20.9.0/24   via eth2   (lobby)\n  0.0.0.0/0      via eth0   (internet)",
-  ask:"Explain the difference between a switch and a router.",
-  groups:[
-   {miss:"what a switch does (hint: inside one local network, using MAC addresses)", re:["mac","same network","local network","\\blan\\b","layer 2","within (a|the|one) network","inside (a|the|one) network","devices (on|in) the same","connects devices","between devices"]},
-   {miss:"what a router does (hint: between different networks, using IP addresses)", re:["\\bip\\b","ip address","layer 3","between (different )?networks","different networks","other networks","network to network","networks together","the internet","to the internet","routing","\\broute"]}],
-  need:2,
-  hints:["A switch's table lists MAC addresses. A router's table lists whole networks.","Think: a switch is the mail room inside one building; a router is the post office between towns."],
-  model:"A switch connects devices inside the same local network and forwards traffic using their MAC addresses (layer 2). A router connects different networks together, like the office and the internet, and forwards packets using IP addresses (layer 3).",
-  learn:"Switches, routers, MAC and IP addresses and the OSI layers are the first building blocks of Introduction to Networking."},
-
-{ id:"scan", act:1, node:"Scanner", title:"Knock, Knock: The Port Scan",
-  courses:["TEIT 1170 Computer Networks I","TESY 4820 Penetration Testing"],
-  brief:"You run an authorized port scan against a Nimbus server to see which doors are open. One result makes you grin: a very old FTP program.",
-  artifact:"$ nmap -sV 10.20.1.15\nPORT     STATE  SERVICE        VERSION\n21/tcp   open   ftp            vsftpd 2.3.4\n22/tcp   open   ssh            OpenSSH 7.2\n80/tcp   open   http           Apache httpd 2.4.18\n3389/tcp open   ms-wbt-server  Microsoft Terminal Services",
-  ask:"Explain what an open port is, and why an open port running old software is a risk.",
-  groups:[
-   {miss:"what an open port is (a service listening for connections)", re:["listen","accept","service","program","application","\\bapp\\b","connection","door","entry","waiting","running","communicat"]},
-   {miss:"why old software is risky (known weaknesses that attackers exploit)", re:["old","outdated","out of date","unpatched","not (been )?(updated|patched)","vulnerab","exploit","known (bug|flaw|weakness|hole|problem|issue)","\\bhole","backdoor","flaw","weakness","\\bbug"]}],
-  need:2,
-  hints:["Each open port is a program waiting for someone to connect to it.","Attackers keep lists of known flaws for old versions. What happens if nobody updated it?"],
-  model:"An open port is a network door where a program (a service) is listening and accepting connections. If that program is old and unpatched, attackers can use its known vulnerabilities, like the vsftpd 2.3.4 backdoor, to get in.",
-  learn:"Ports, protocols and services are core to Computer Networks I, and scanning and identifying vulnerable versions is the first phase of Penetration Testing."},
-
-{ id:"vlan", act:1, node:"Camera", title:"The Flat Network",
-  courses:["TEIT 2170 Computer Networks II"],
-  brief:"The old FTP server let you take over the lobby security camera. From the camera you try to reach the HR file server... and it answers. Everything sits on one big network.",
-  artifact:"camera-lobby$ ping 10.20.9.40\n64 bytes from 10.20.9.40 (HR-FILES): time=1.2 ms\n\nSUBNET 10.20.9.0/24 contains:\n  lobby cameras  |  guest Wi-Fi  |  HR file server  |  printers",
-  ask:"Explain what network segmentation (separate subnets or VLANs) is, and how it would have stopped you here.",
-  groups:[
-   {miss:"what segmentation is (splitting the network into separate parts)", re:["segment","separat","split","divid","isolat","vlan","subnet","zone","different network","own network","break (it|the network) (up|into)","partition"]},
-   {miss:"how it stops the attacker (limits movement between parts)", re:["spread","lateral","move","moving","reach","jump","pivot","contain","limit","block","firewall","can'?t (get|go|access|reach|talk)","cannot","couldn'?t","stop","protect","restrict","only talk"]}],
-  need:2,
-  hints:["Imagine walls and locked doors between parts of the building.","If the camera lived on its own subnet, could it talk to HR?"],
-  model:"Segmentation splits one network into separate subnets or VLANs, such as cameras, guests and HR, with firewall rules between them. Then a hacked camera can't reach the HR server, so the attacker can't move laterally.",
-  learn:"Designing subnets, VLANs and routing between them is a major part of Computer Networks II."},
-
-{ id:"phish", act:1, node:"Mail", title:"Bait the Hook",
-  courses:["TEIT 2200 Security+"],
-  brief:"Part of your contract is a phishing simulation to see whether staff can spot fake emails. Here is the training email your team built. Before it goes out, the client wants you to explain the trick to employees.",
-  artifact:"From:    IT Help Desk <it-support@nimbus-dynamlcs.com>\nSubject: URGENT!! Your password expires in 1 hour\n\nDear user,\nYour acount will be locked today. Verify your pasword now:\n  http://nimbus-login.secure-reset.xyz\n\nIT Department",
-  ask:"Explain what phishing is, and name at least two red flags in this email.",
-  groups:[
-   {miss:"what phishing is (a fake message that tricks people)", re:["trick","fake","pretend","impersonat","decei","scam","fraud","lure","pos(e|es|ing) as","disguis","social engineer","fool","manipulat","steal (your |their )?(password|information|info|data|credentials)"]},
-   {miss:"at least two red flags from the email", min:2, re:["urgent|urgency|hurry|1 hour|one hour|rush|pressure|threat|lock","misspell|spelling|typo|grammar|acount|pasword","domain|sender|address|dynamlcs|from (field|line)|email address","link|url|\\.xyz|website|secure-reset","dear user|generic|not (my|your) name"]}],
-  need:2,
-  hints:["Phishing pretends to be someone you trust. What does it want?","Look closely at the sender's spelling, the deadline and the link."],
-  model:"Phishing is a fake message that pretends to come from someone trusted to trick people into giving up passwords or clicking malicious links. Red flags here: the urgent 1-hour threat, the misspelled domain 'dynamlcs', spelling mistakes, and a link to a strange .xyz site.",
-  learn:"Social engineering, phishing and security awareness training are core Security+ topics."},
-
-{ id:"hash", act:1, node:"Vault", title:"The Password Vault",
-  courses:["TEIT 2200 Security+","TEIT 1300 Linux Foundations"],
-  brief:"An employee fell for the phishing test, and you reach a Linux server. You open the file where Linux keeps password information, hoping to read everyone's password... but you see only gibberish.",
-  artifact:"root@nimbus-app:~# cat /etc/shadow\nalice:$6$Xq2LpT9a$Hk3v0Qm...8Zs:19700:0:99999:7:::\nbob:$6$9fPa1cW0$Lr8nB2y...1Qe:19650:0:99999:7:::\n\n# $6$ = SHA-512   Xq2LpT9a = salt",
-  ask:"Explain what password hashing is and why it is safer than storing passwords as plain text. (Bonus: what does the salt add?)",
-  groups:[
-   {miss:"what hashing is (a one-way scramble that can't be reversed)", re:["one.?way","can'?t (be )?(revers|undo|decrypt|turn)","cannot (be )?(revers|undo|decrypt|turn)","not (be )?revers","irrevers","scrambl","fingerprint","fixed.?length","unreadable","garbl","math","algorithm","function","encod","jumbl","convert"]},
-   {miss:"why it is safer (a stolen file doesn't reveal the real passwords)", re:["stol","steal","leak","breach","attacker","hacker","can'?t (read|see|get|know|use)","cannot (read|see|get|know|use)","won'?t (see|know|get)","not (see|know|get) the (real |actual )?password","protect","safe","plain ?text","compare","match"]}],
-  need:2,
-  bonus:{re:["salt"], also:["random","unique","different","same password","rainbow","precomput","extra"], label:"salt"},
-  hints:["You can turn a cow into a hamburger, but not a hamburger back into a cow.","When you log in, the system hashes what you type and compares it to the stored hash."],
-  model:"Hashing runs a password through a one-way math function that produces a scrambled value that can't be reversed. The system stores only the hash and compares hashes at login, so if the file is stolen, attackers don't see the real passwords. A salt adds random data to each password so identical passwords get different hashes and precomputed (rainbow table) attacks fail.",
-  learn:"Hashing, salting and password storage are taught in Security+, and the /etc/shadow file is part of Linux Foundations."},
-
-{ id:"perm", act:1, node:"Linux", title:"Everyone Can Write",
-  courses:["TEIT 1300 Linux Foundations","TEIT 2300 Linux+"],
-  brief:"The hashes resist cracking, so you look for another way to become root, the all-powerful Linux administrator. You find a backup script that root runs every night.",
-  artifact:"$ ls -l /opt/backup/\n-rwxrwxrwx 1 root root 812 Dec  1 02:00 backup.sh\n\n$ cat /etc/crontab | grep backup\n0 2 * * *  root  /opt/backup/backup.sh",
-  ask:"Explain what the permissions rwxrwxrwx mean here and why they are dangerous. What should they be instead?",
-  groups:[
-   {miss:"who the permissions apply to (owner, group AND everyone else)", re:["everyone","anyone","all users","any user","others","\\bworld","every user","all (three|3)","owner,? group,? and","any(body| one)"]},
-   {miss:"what they allow (read, write and execute: anyone can change the script)", re:["write","modif","edit","chang","add (code|command|something)","insert","replace","overwrite","alter"]},
-   {miss:"why that's dangerous or the fix (it runs as root; restrict it, e.g. chmod 700/755)", re:["root","admin","privilege","run","execut","control","take over","takeover","full access","least privilege","chmod","7[05][05]","restrict","only (the )?(owner|root)","remove"]}],
-  need:3,
-  hints:["r = read, w = write, x = execute, repeated for owner, group and everyone else.","If anyone can edit a script that root runs, whose powers do they get?"],
-  model:"rwxrwxrwx means the owner, the group and everyone else can read, write and execute the file. Since root runs this script every night, any user could add their own commands and they would run with root privileges. Following least privilege, it should be chmod 700 (or 755) so only root can change it.",
-  learn:"File permissions, chmod, cron and the principle of least privilege are covered in Linux Foundations and Linux+."},
-
-{ id:"patch", act:1, node:"Windows", title:"Patch Tuesday, Missed",
-  courses:["TEIT 1200 A+ Core 1","TEIT 1210 A+ Core 2"],
-  brief:"Last stop for the red team: an HR laptop. Its settings tell you everything you need. In your report you must explain to the help desk why this machine was so easy.",
-  artifact:"HR-LAPTOP-07  System report\n  OS ................ Windows 10 21H1 (end of support)\n  Last update ....... 14 months ago\n  Microsoft Defender  OFF\n  Firewall .......... OFF\n  User account ...... local administrator",
-  ask:"Explain why keeping the operating system updated (patched) and antivirus turned on protects this laptop.",
-  groups:[
-   {miss:"updates or patches", re:["patch","update","upgrad"]},
-   {miss:"what patches fix (security holes or vulnerabilities attackers use)", re:["fix","vulnerab","\\bbug","flaw","\\bhole","weakness","security (issue|problem|gap)","exploit","close","repair"]},
-   {miss:"what antivirus does (detects or blocks malware)", re:["antivirus","anti-virus","defender","malware","virus","scan","detect","catch","block","quarantin"]}],
-  need:3,
-  hints:["Each update closes security holes that attackers already know about.","What does Microsoft Defender look for?"],
-  model:"Updates (patches) fix security vulnerabilities that attackers already know how to exploit, so an unpatched OS is an open invitation. Antivirus such as Microsoft Defender detects and blocks malware, so with both off, malicious files run freely.",
-  learn:"Installing, updating and securing Windows, plus malware removal, are A+ Core 1 and Core 2 skills."},
-
-{ id:"brute", act:2, node:"SSH", title:"Knocking 10,000 Times",
-  courses:["TESY 4810 Computer Server Defense"],
-  brief:"Red team complete! Nimbus is so impressed it asks you to switch sides and join the BLUE TEAM to defend. Your first alert: a real attacker is hammering the SSH server.",
-  artifact:"/var/log/auth.log\nFailed password for root from 198.51.100.23 port 40122 ssh2\nFailed password for root from 198.51.100.23 port 40124 ssh2\nFailed password for admin from 198.51.100.23 port 40131 ssh2\n...\n4,812 failed logins in 10 minutes from 198.51.100.23",
-  ask:"Explain what a brute-force attack is and give two ways to defend the server against it.",
-  groups:[
-   {miss:"what brute force is (trying huge numbers of passwords until one works)", re:["guess","tries","trying","try (every|many|lots|all|different|again)","attempt","many","repeated","every (possible|combination)","combination","lots of","thousands","automat","over and over"]},
-   {miss:"at least two defenses", min:2, re:["lock ?out|lock(s|ing)? (the )?account|lock (it|them)","fail2ban","block|ban|blacklist|deny","rate.?limit|limit (the )?(number|attempts|tries|logins)|slow","mfa|multi.?factor|2fa|two.?factor","strong(er)? password|long(er)? password|complex|passphrase","disable root|no root login|permitrootlogin","ssh key|key.?based|public key","firewall|vpn|allowlist|whitelist","captcha|alert|monitor"]}],
-  need:2,
-  hints:["The log shows thousands of guesses from one IP address.","Think: lock the account, ban the IP, require a second factor, use strong passwords or SSH keys."],
-  model:"A brute-force attack tries thousands of password guesses, usually automatically, until one works. Defenses: lock out or ban an IP after repeated failures (for example with fail2ban), require multi-factor authentication, use strong passwords or SSH keys, and disable direct root login.",
-  learn:"Hardening servers, reading authentication logs and blocking attacks are the heart of Computer Server Defense."},
-
-{ id:"dns", act:2, node:"DNS", title:"Whispers in DNS",
-  courses:["TESY 4830 Network Defense and Traffic Analysis"],
-  brief:"Your traffic monitor flags a workstation that is sending a storm of strange DNS lookups. Something may be smuggling data out of the building.",
-  artifact:"PACKET CAPTURE SUMMARY  host 10.20.4.77\n  DNS queries, last 5 min ........ 3,904   (normal: ~40 per hour)\n  sample:  aGVsbG8gd29y.k3x9.exfil-cdn.net\n           bGQgc3NuIDA0.k3x9.exfil-cdn.net\n           NTU1LTEyLTk5.k3x9.exfil-cdn.net",
-  ask:"Explain what DNS normally does, and why this traffic looks suspicious.",
-  groups:[
-   {miss:"what DNS does (translates domain names into IP addresses)", re:["translat","resolv","convert","look.?up","phone ?book","directory","turn(s)? (a |the )?(name|domain|website)","map","match(es)? (names|domains)","find(s)? the ip","name(s)? (in)?to (an )?(ip|address|number)"]},
-   {miss:"the IP address part", re:["\\bip\\b","address","number"]},
-   {miss:"why it's suspicious (huge volume and random names: hidden data leaving)", re:["many","lots","thousands","3,?904","volume","too much","way more","more than normal","unusual","abnormal","random","weird","strange","odd","gibberish","hidden","hide","hiding","smuggl","exfil","steal","leak","tunnel","encod","sending data","data"]}],
-  need:3,
-  hints:["DNS is the internet's phone book.","Compare 3,904 lookups in 5 minutes with the normal rate. And do those names look like real websites?"],
-  model:"DNS normally translates domain names like google.com into IP addresses. This host sent nearly 4,000 lookups in 5 minutes (normal is about 40 per hour) to random-looking subdomains, a sign of DNS tunneling, where stolen data is encoded in the names to sneak it out.",
-  learn:"Spotting abnormal traffic patterns such as DNS tunneling with packet captures is exactly what Network Defense and Traffic Analysis trains you to do."},
-
-{ id:"cloud", act:2, node:"Cloud", title:"The Open Bucket",
-  courses:["TEIT 1400 Introduction to Cloud"],
-  brief:"A security researcher emails Nimbus: their HR files are readable by anyone on the internet. The cloud provider replies: \"Our cloud is secure. This one is on you.\"",
-  artifact:"CLOUD STORAGE  bucket: nimbus-hr-exports\n  Access ....... PUBLIC (anyone with the link)\n  Files ........ employees.csv  (names, SSNs, salaries)\n  Encryption ... off\n\nProvider status: all data centers secure",
-  ask:"Explain the cloud shared responsibility model. Who was responsible for this mistake?",
-  groups:[
-   {miss:"what the provider secures (physical data centers, hardware, infrastructure)", re:["provider","\\baws\\b","amazon","azure","google","microsoft","cloud compan","vendor","data ?cent","hardware","physical","infrastructure","server(s)? (themselves|itself)","the cloud (itself|platform)"]},
-   {miss:"what the customer secures (their own settings, access and data)", re:["customer","\\byou\\b","\\buser","client","nimbus","company","\\bwe\\b","\\bour\\b","configur","setting","permission","access","their (own )?data","its (own )?data"]},
-   {miss:"that responsibility is split or shared", re:["shar","split","both","each","divid","responsib","part","their (part|side|job)"]}],
-  need:3,
-  hints:["The provider locks the building. Who leaves the filing cabinet open?","Nimbus set the bucket to PUBLIC itself."],
-  model:"In the shared responsibility model, security is split: the cloud provider secures the physical data centers, hardware and core infrastructure, while the customer secures what they put in the cloud: their data, settings and access permissions. Nimbus set the bucket to public, so the mistake was the customer's.",
-  learn:"Cloud service models and the shared responsibility model are core to Introduction to Cloud."},
-
-{ id:"forensic", act:2, node:"Lab", title:"The Evidence Locker",
-  courses:["TESY 4840 Security and Digital Forensics"],
-  brief:"Nimbus may take the attacker to court. You seize the compromised laptop. Your forensic imager finishes copying the drive and prints this.",
-  artifact:"FORENSIC IMAGER  report\n  Source disk  SHA-256  9f2c4e...a71e\n  Image file   SHA-256  9f2c4e...a71e   MATCH\n  Write blocker ........ ENABLED\n\nCHAIN OF CUSTODY\n  12/04 09:14  seized by  J. Ortiz (Blue Team)\n  12/04 09:40  received by  Evidence locker #3",
-  ask:"Explain why investigators analyze a hashed copy (image) of the drive and keep a chain of custody, instead of just poking around the original.",
-  groups:[
-   {miss:"working on a copy or image", re:["copy","image","clone","duplicat","backup","replica"]},
-   {miss:"keeping the original unchanged (the matching hash proves it)", re:["alter","chang","modif","tamper","original","integrity","same","match","prove","unchanged","intact","preserv","identical","untouched","proof"]},
-   {miss:"the chain of custody (a record of who handled the evidence, so it holds up in court)", re:["custody","record","document","\\blog","track","who (had|handled|touched|took)","handled","court","legal","trial","admissib","judge"]}],
-  need:3,
-  hints:["Just opening files can change dates on the original disk.","Why would a judge care who held the laptop and when?"],
-  model:"Investigators analyze an exact copy (image) so the original evidence is never changed, and matching SHA-256 hashes prove the copy is identical and untampered. The chain of custody documents everyone who handled the evidence and when, so it can be trusted in court.",
-  learn:"Evidence handling, imaging, hashing and chain of custody are central to Security and Digital Forensics."},
-
-{ id:"risk", act:2, node:"Board", title:"Report to the Board",
-  courses:["TESY 4760 Information Technology Management"],
-  brief:"Final mission. The board of directors gives you a $50,000 security budget and four findings. They ask: \"What do we fix first, and why?\"",
-  artifact:"FINDING                          LIKELIHOOD   IMPACT\n1 Old FTP server with backdoor    high         critical\n2 31% of staff clicked phishing   high         high\n3 Public HR cloud bucket          happened     critical\n4 Lobby camera on flat network    medium       medium",
-  ask:"Explain how you decide which problem to fix first. (Hint: think about risk.)",
-  groups:[
-   {miss:"likelihood (how probable it is to happen)", re:["likel","probab","chance","how often","frequen","happen","odds","possib"]},
-   {miss:"impact (how much damage it would cause)", re:["impact","damage","cost","loss","harm","severe","severit","serious","critical","bad","consequen","money","hurt"]}],
-  need:2,
-  bonus:{re:["bucket","cloud","ftp","finding (1|3)","#?[13]\\b"], label:"named a top priority"},
-  hints:["Risk = likelihood x impact.","Which findings are both very likely (or already happening) and very damaging?"],
-  model:"I rank each finding by risk, which is likelihood times impact, and fix the highest first within the budget. The public HR bucket is already happening and critical, so it goes first, then the backdoored FTP server, then phishing training, and the camera last.",
-  learn:"Risk assessment, prioritizing and budgeting security are part of Information Technology Management."}
+ {
+  "id": "scan",
+  "act": 1,
+  "node": "Scanner",
+  "title": "Knock, Knock: The Port Scan",
+  "courses": [
+   "TEIT 1170 Computer Networks I",
+   "TESY 4820 Penetration Testing"
+  ],
+  "brief": "Nimbus Dynamics signed a contract giving your red team written permission to break in before real criminals do. Step one: an authorized port scan of their server.",
+  "artifact": "$ nmap -sV 10.20.1.15\nPORT     STATE  SERVICE        VERSION\n21/tcp   open   ftp            vsftpd 2.3.4\n22/tcp   open   ssh            OpenSSH 7.2\n80/tcp   open   http           Apache httpd 2.4.18\n3389/tcp open   ms-wbt-server  Microsoft Terminal Services",
+  "ask": "Explain what an open port is, and why one running old software is a risk.",
+  "groups": [
+   {
+    "miss": "what an open port is (a service listening for connections)",
+    "re": [
+     "listen",
+     "accept",
+     "service",
+     "program",
+     "application",
+     "\\bapp\\b",
+     "connection",
+     "door",
+     "entry",
+     "waiting",
+     "running",
+     "communicat"
+    ]
+   },
+   {
+    "miss": "why old software is risky (known weaknesses that attackers exploit)",
+    "re": [
+     "old",
+     "outdated",
+     "out of date",
+     "unpatched",
+     "not (been )?(updated|patched)",
+     "vulnerab",
+     "exploit",
+     "known (bug|flaw|weakness|hole|problem|issue)",
+     "\\bhole",
+     "backdoor",
+     "flaw",
+     "weakness",
+     "\\bbug"
+    ]
+   }
+  ],
+  "need": 2,
+  "hints": [
+   "Each open port is a program waiting for someone to connect to it.",
+   "Attackers keep lists of known flaws for old versions. What happens if nobody updated it?"
+  ],
+  "model": "An open port is a network door where a program (a service) is listening and accepting connections. If that program is old and unpatched, attackers can use its known vulnerabilities, like the vsftpd 2.3.4 backdoor, to get in.",
+  "learn": "Ports, protocols and services are core to Computer Networks I, and scanning and identifying vulnerable versions is the first phase of Penetration Testing."
+ },
+ {
+  "id": "phish",
+  "act": 1,
+  "node": "Mail",
+  "title": "Bait the Hook",
+  "courses": [
+   "TEIT 2200 Security+"
+  ],
+  "brief": "Your contract includes a phishing test. Before this training email goes out, explain the trick so employees can spot it.",
+  "artifact": "From:    IT Help Desk <it-support@nimbus-dynamlcs.com>\nSubject: URGENT!! Your password expires in 1 hour\n\nDear user,\nYour acount will be locked today. Verify your pasword now:\n  http://nimbus-login.secure-reset.xyz\n\nIT Department",
+  "ask": "Explain what phishing is, and name two red flags in this email.",
+  "groups": [
+   {
+    "miss": "what phishing is (a fake message that tricks people)",
+    "re": [
+     "trick",
+     "fake",
+     "pretend",
+     "impersonat",
+     "decei",
+     "scam",
+     "fraud",
+     "lure",
+     "pos(e|es|ing) as",
+     "disguis",
+     "social engineer",
+     "fool",
+     "manipulat",
+     "steal (your |their )?(password|information|info|data|credentials)"
+    ]
+   },
+   {
+    "miss": "at least two red flags from the email",
+    "min": 2,
+    "re": [
+     "urgent|urgency|hurry|1 hour|one hour|rush|pressure|threat|lock",
+     "misspell|spelling|typo|grammar|acount|pasword",
+     "domain|sender|address|dynamlcs|from (field|line)|email address",
+     "link|url|\\.xyz|website|secure-reset",
+     "dear user|generic|not (my|your) name"
+    ]
+   }
+  ],
+  "need": 2,
+  "hints": [
+   "Phishing pretends to be someone you trust. What does it want?",
+   "Look closely at the sender's spelling, the deadline and the link."
+  ],
+  "model": "Phishing is a fake message that pretends to come from someone trusted to trick people into giving up passwords or clicking malicious links. Red flags here: the urgent 1-hour threat, the misspelled domain 'dynamlcs', spelling mistakes, and a link to a strange .xyz site.",
+  "learn": "Social engineering, phishing and security awareness training are core Security+ topics."
+ },
+ {
+  "id": "perm",
+  "act": 1,
+  "node": "Linux",
+  "title": "Everyone Can Write",
+  "courses": [
+   "TEIT 1300 Linux Foundations",
+   "TEIT 2300 Linux+"
+  ],
+  "brief": "Phishing got you onto a Linux server. To take full control, you look for a weakness: a backup script that the all-powerful root account runs every night.",
+  "artifact": "$ ls -l /opt/backup/\n-rwxrwxrwx 1 root root 812 Dec  1 02:00 backup.sh\n\n$ cat /etc/crontab | grep backup\n0 2 * * *  root  /opt/backup/backup.sh",
+  "ask": "Explain what rwxrwxrwx means here, why it's dangerous, and what it should be instead.",
+  "groups": [
+   {
+    "miss": "who the permissions apply to (owner, group AND everyone else)",
+    "re": [
+     "everyone",
+     "anyone",
+     "all users",
+     "any user",
+     "others",
+     "\\bworld",
+     "every user",
+     "all (three|3)",
+     "owner,? group,? and",
+     "any(body| one)"
+    ]
+   },
+   {
+    "miss": "what they allow (read, write and execute: anyone can change the script)",
+    "re": [
+     "write",
+     "modif",
+     "edit",
+     "chang",
+     "add (code|command|something)",
+     "insert",
+     "replace",
+     "overwrite",
+     "alter"
+    ]
+   },
+   {
+    "miss": "why that's dangerous or the fix (it runs as root; restrict it, e.g. chmod 700/755)",
+    "re": [
+     "root",
+     "admin",
+     "privilege",
+     "run",
+     "execut",
+     "control",
+     "take over",
+     "takeover",
+     "full access",
+     "least privilege",
+     "chmod",
+     "7[05][05]",
+     "restrict",
+     "only (the )?(owner|root)",
+     "remove"
+    ]
+   }
+  ],
+  "need": 3,
+  "hints": [
+   "r = read, w = write, x = execute, repeated for owner, group and everyone else.",
+   "If anyone can edit a script that root runs, whose powers do they get?"
+  ],
+  "model": "rwxrwxrwx means the owner, the group and everyone else can read, write and execute the file. Since root runs this script every night, any user could add their own commands and they would run with root privileges. Following least privilege, it should be chmod 700 (or 755) so only root can change it.",
+  "learn": "File permissions, chmod, cron and the principle of least privilege are covered in Linux Foundations and Linux+."
+ },
+ {
+  "id": "brute",
+  "act": 2,
+  "node": "SSH",
+  "title": "Knocking 10,000 Times",
+  "courses": [
+   "TESY 4810 Computer Server Defense"
+  ],
+  "brief": "Red team complete! Nimbus asks you to switch sides and join the BLUE TEAM. First alert: someone is hammering the SSH login.",
+  "artifact": "/var/log/auth.log\nFailed password for root from 198.51.100.23 port 40122 ssh2\nFailed password for root from 198.51.100.23 port 40124 ssh2\nFailed password for admin from 198.51.100.23 port 40131 ssh2\n...\n4,812 failed logins in 10 minutes from 198.51.100.23",
+  "ask": "Explain what a brute-force attack is, and give two ways to stop it.",
+  "groups": [
+   {
+    "miss": "what brute force is (trying huge numbers of passwords until one works)",
+    "re": [
+     "guess",
+     "tries",
+     "trying",
+     "try (every|many|lots|all|different|again)",
+     "attempt",
+     "many",
+     "repeated",
+     "every (possible|combination)",
+     "combination",
+     "lots of",
+     "thousands",
+     "automat",
+     "over and over"
+    ]
+   },
+   {
+    "miss": "at least two defenses",
+    "min": 2,
+    "re": [
+     "lock ?out|lock(s|ing)? (the )?account|lock (it|them)",
+     "fail2ban",
+     "block|ban|blacklist|deny",
+     "rate.?limit|limit (the )?(number|attempts|tries|logins)|slow",
+     "mfa|multi.?factor|2fa|two.?factor",
+     "strong(er)? password|long(er)? password|complex|passphrase",
+     "disable root|no root login|permitrootlogin",
+     "ssh key|key.?based|public key",
+     "firewall|vpn|allowlist|whitelist",
+     "captcha|alert|monitor"
+    ]
+   }
+  ],
+  "need": 2,
+  "hints": [
+   "The log shows thousands of guesses from one IP address.",
+   "Think: lock the account, ban the IP, require a second factor, use strong passwords or SSH keys."
+  ],
+  "model": "A brute-force attack tries thousands of password guesses, usually automatically, until one works. Defenses: lock out or ban an IP after repeated failures (for example with fail2ban), require multi-factor authentication, use strong passwords or SSH keys, and disable direct root login.",
+  "learn": "Hardening servers, reading authentication logs and blocking attacks are the heart of Computer Server Defense."
+ },
+ {
+  "id": "dns",
+  "act": 2,
+  "node": "DNS",
+  "title": "Whispers in DNS",
+  "courses": [
+   "TESY 4830 Network Defense and Traffic Analysis",
+   "TEIT 1100 Introduction to Networking"
+  ],
+  "brief": "Your traffic monitor flags a workstation sending a storm of strange DNS lookups. Is someone smuggling data out?",
+  "artifact": "PACKET CAPTURE SUMMARY  host 10.20.4.77\n  DNS queries, last 5 min ........ 3,904   (normal: ~40 per hour)\n  sample:  aGVsbG8gd29y.k3x9.exfil-cdn.net\n           bGQgc3NuIDA0.k3x9.exfil-cdn.net\n           NTU1LTEyLTk5.k3x9.exfil-cdn.net",
+  "ask": "Explain what DNS normally does, and why this traffic looks suspicious.",
+  "groups": [
+   {
+    "miss": "what DNS does (translates domain names into IP addresses)",
+    "re": [
+     "translat",
+     "resolv",
+     "convert",
+     "look.?up",
+     "phone ?book",
+     "directory",
+     "turn(s)? (a |the )?(name|domain|website)",
+     "map",
+     "match(es)? (names|domains)",
+     "find(s)? the ip",
+     "name(s)? (in)?to (an )?(ip|address|number)"
+    ]
+   },
+   {
+    "miss": "the IP address part",
+    "re": [
+     "\\bip\\b",
+     "address",
+     "number"
+    ]
+   },
+   {
+    "miss": "why it's suspicious (huge volume and random names: hidden data leaving)",
+    "re": [
+     "many",
+     "lots",
+     "thousands",
+     "3,?904",
+     "volume",
+     "too much",
+     "way more",
+     "more than normal",
+     "unusual",
+     "abnormal",
+     "random",
+     "weird",
+     "strange",
+     "odd",
+     "gibberish",
+     "hidden",
+     "hide",
+     "hiding",
+     "smuggl",
+     "exfil",
+     "steal",
+     "leak",
+     "tunnel",
+     "encod",
+     "sending data",
+     "data"
+    ]
+   }
+  ],
+  "need": 3,
+  "hints": [
+   "DNS is the internet's phone book.",
+   "Compare 3,904 lookups in 5 minutes with the normal rate. And do those names look like real websites?"
+  ],
+  "model": "DNS normally translates domain names like google.com into IP addresses. This host sent nearly 4,000 lookups in 5 minutes (normal is about 40 per hour) to random-looking subdomains, a sign of DNS tunneling, where stolen data is encoded in the names to sneak it out.",
+  "learn": "Spotting abnormal traffic patterns such as DNS tunneling with packet captures is exactly what Network Defense and Traffic Analysis trains you to do."
+ },
+ {
+  "id": "forensic",
+  "act": 2,
+  "node": "Lab",
+  "title": "The Evidence Locker",
+  "courses": [
+   "TESY 4840 Security and Digital Forensics"
+  ],
+  "brief": "Final mission: Nimbus may take the attacker to court. You copy the hacked laptop's drive, and your forensic tool prints this.",
+  "artifact": "FORENSIC IMAGER  report\n  Source disk  SHA-256  9f2c4e...a71e\n  Image file   SHA-256  9f2c4e...a71e   MATCH\n  Write blocker ........ ENABLED\n\nCHAIN OF CUSTODY\n  12/04 09:14  seized by  J. Ortiz (Blue Team)\n  12/04 09:40  received by  Evidence locker #3",
+  "ask": "Explain why investigators work on a hashed copy (image) of the drive and keep a chain of custody.",
+  "groups": [
+   {
+    "miss": "working on a copy or image",
+    "re": [
+     "copy",
+     "image",
+     "clone",
+     "duplicat",
+     "backup",
+     "replica"
+    ]
+   },
+   {
+    "miss": "keeping the original unchanged (the matching hash proves it)",
+    "re": [
+     "alter",
+     "chang",
+     "modif",
+     "tamper",
+     "original",
+     "integrity",
+     "same",
+     "match",
+     "prove",
+     "unchanged",
+     "intact",
+     "preserv",
+     "identical",
+     "untouched",
+     "proof"
+    ]
+   },
+   {
+    "miss": "the chain of custody (a record of who handled the evidence, so it holds up in court)",
+    "re": [
+     "custody",
+     "record",
+     "document",
+     "\\blog",
+     "track",
+     "who (had|handled|touched|took)",
+     "handled",
+     "court",
+     "legal",
+     "trial",
+     "admissib",
+     "judge"
+    ]
+   }
+  ],
+  "need": 3,
+  "hints": [
+   "Just opening files can change dates on the original disk.",
+   "Why would a judge care who held the laptop and when?"
+  ],
+  "model": "Investigators analyze an exact copy (image) so the original evidence is never changed, and matching SHA-256 hashes prove the copy is identical and untampered. The chain of custody documents everyone who handled the evidence and when, so it can be trusted in court.",
+  "learn": "Evidence handling, imaging, hashing and chain of custody are central to Security and Digital Forensics."
+ }
 ];
-const RANKS=[[0,"Script Kiddie"],[600,"Junior Analyst"],[900,"Security Specialist"],[1100,"Elite Operator"],[1250,"Cyber Legend"]];
+const RANKS=[[0,"Script Kiddie"],[280,"Junior Analyst"],[420,"Security Specialist"],[520,"Elite Operator"],[580,"Cyber Legend"]];
 
 </script>
 <script>
@@ -411,7 +616,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const MAX=MISSIONS.length*100+MISSIONS.filter(m=>m.bonus).length*10;
 const ICON={HQ:"📝",Router:"⇄",Scanner:"◎",Camera:"▣",Mail:"✉",Vault:"#",Linux:"$",Windows:"⊞",SSH:"⌁",DNS:"⌕",Cloud:"☁",Lab:"⚖",Board:"★"};
-const POS={HQ:[60,60],Router:[190,60],Scanner:[320,60],Camera:[450,60],Mail:[450,180],Vault:[320,180],Linux:[190,180],Windows:[60,180],SSH:[60,310],DNS:[190,310],Cloud:[320,310],Lab:[450,310],Board:[255,420]};
+const POS={Scanner:[90,80],Mail:[280,80],Linux:[470,80],SSH:[470,300],DNS:[280,300],Lab:[90,300]};
 
 let S={name:"",idx:0,score:0,res:{},sound:true,act2seen:false,started:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem("opredteam")||"{}"))}catch(e){}
@@ -450,8 +655,8 @@ function hud(){ $("hScore").textContent=S.score;
 function drawMap(){ let h="";
  for(let i=0;i<MISSIONS.length-1;i++){const a=POS[MISSIONS[i].node],b=POS[MISSIONS[i+1].node];
   h+=`<line class="edge ${S.res[MISSIONS[i].id]?"done":""}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;}
- h+=`<text x="10" y="128" fill="#7f93a8" font-size="10" font-family="JetBrains Mono,monospace">ACT I · BREAK IN</text><text x="10" y="258" fill="#7f93a8" font-size="10" font-family="JetBrains Mono,monospace">ACT II · DEFEND</text>`;
- h+=`<line x1="10" y1="246" x2="550" y2="246" stroke="#1d2b3a" stroke-dasharray="3 4"/>`;
+ h+=`<text x="10" y="20" fill="#7f93a8" font-size="11" font-family="JetBrains Mono,monospace">ACT I · BREAK IN</text><text x="10" y="216" fill="#7f93a8" font-size="11" font-family="JetBrains Mono,monospace">ACT II · DEFEND</text>`;
+ h+=`<line x1="10" y1="190" x2="550" y2="190" stroke="#1d2b3a" stroke-dasharray="3 4"/>`;
  MISSIONS.forEach((m,i)=>{const [x,y]=POS[m.node];const st=S.res[m.id]?(m.act===1?"red":"blue"):(i===S.idx?"cur":"");
   h+=`<g class="node ${st}"><title>${esc(m.title)}</title><circle cx="${x}" cy="${y}" r="26"/><text class="ic" x="${x}" y="${y+5}">${ICON[m.node]}</text><text x="${x}" y="${y+44}">${esc(m.node.toUpperCase())}</text></g>`;});
  $("map").innerHTML=h; }
@@ -509,8 +714,8 @@ function next(){ if(S.idx>=MISSIONS.length) return final();
 function act(n){ hud(); document.body.classList.toggle("act2",n===2);
  $("actK").textContent=n===1?"ACT I":"ACT II";
  $("actT").textContent=n===1?"BREAK IN":"SWITCH SIDES";
- $("actP").textContent=n===1?`Agent ${S.name}, your contract is signed. Work through Nimbus Dynamics one system at a time, from the front door to an HR laptop. Every system opens only when you can explain how it works and why it's weak.`
-  :`Red team complete: you got all the way in. Impressed, Nimbus asks you to join the BLUE TEAM. Now real attackers are coming. Defend the servers, hunt the data thief, investigate, and report to the board.`;
+ $("actP").textContent=n===1?`Agent ${S.name}, your contract is signed. Break into Nimbus Dynamics in three moves: scan, trick, take control. Every system opens only when you can explain how it works and why it's weak.`
+  :`Red team complete: you got all the way in. Impressed, Nimbus asks you to join the BLUE TEAM. Now real attackers are coming. Defend the servers, hunt the data thief, and collect evidence for court.`;
  $("actGo").onclick=()=>{ show("game"); loadMission(); }; show("act"); }
 function rank(){ let r=RANKS[0][1]; RANKS.forEach(([s,n])=>{if(S.score>=s) r=n}); return r; }
 function final(){ show("final"); $("fName").textContent=S.name; $("fRank").textContent=rank(); $("fScore").textContent=S.score; $("fMax").textContent=MAX;
